@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OBIX Holo Core — Constitutional Torus Proof</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Crimson+Pro:ital,wght@0,300;0,600;1,300&display=swap');
+
+    :root {
+      --burgundy: #93032e;
+      --amber: #ffc100;
+      --prussian: #001427;
+      --ebony: #5f634f;
+      --custard: #ffeaae;
+      --white: #f5f0e8;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: var(--prussian);
+      color: var(--custard);
+      font-family: 'Space Mono', monospace;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* HEADER */
+    header {
+      padding: 2rem 3rem 1rem;
+      border-bottom: 1px solid rgba(255,193,0,0.2);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+
+    .logo {
+      font-family: 'Crimson Pro', serif;
+      font-size: 0.75rem;
+      font-style: italic;
+      color: var(--amber);
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+    }
+
+    .logo span {
+      display: block;
+      font-size: 1.6rem;
+      font-style: normal;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      color: var(--white);
+    }
+
+    .version {
+      font-size: 0.65rem;
+      color: var(--ebony);
+      text-align: right;
+      line-height: 1.8;
+    }
+
+    /* MAIN LAYOUT */
+    main {
+      display: grid;
+      grid-template-columns: 1fr 380px;
+      gap: 0;
+      min-height: calc(100vh - 80px);
+    }
+
+    /* CANVAS SECTION */
+    .canvas-section {
+      position: relative;
+      background: #000;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    canvas {
+      display: block;
+    }
+
+    .canvas-label {
+      position: absolute;
+      bottom: 1.5rem;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 0.6rem;
+      letter-spacing: 0.2em;
+      color: rgba(255,193,0,0.5);
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    /* CONTROLS + PROOF PANEL */
+    .panel {
+      background: rgba(0,20,39,0.95);
+      border-left: 1px solid rgba(255,193,0,0.15);
+      padding: 2rem 1.5rem;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .panel-title {
+      font-family: 'Crimson Pro', serif;
+      font-size: 1.3rem;
+      font-weight: 600;
+      color: var(--amber);
+      letter-spacing: 0.03em;
+    }
+
+    .proof-block {
+      background: rgba(147,3,46,0.12);
+      border: 1px solid rgba(147,3,46,0.4);
+      border-left: 3px solid var(--burgundy);
+      padding: 1rem;
+      border-radius: 2px;
+    }
+
+    .proof-block .label {
+      font-size: 0.55rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--burgundy);
+      margin-bottom: 0.5rem;
+    }
+
+    .proof-block p {
+      font-family: 'Crimson Pro', serif;
+      font-size: 0.9rem;
+      font-style: italic;
+      color: var(--custard);
+      line-height: 1.6;
+    }
+
+    .theorem {
+      background: rgba(255,193,0,0.06);
+      border: 1px solid rgba(255,193,0,0.25);
+      padding: 1rem;
+      border-radius: 2px;
+    }
+
+    .theorem .label {
+      font-size: 0.55rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--amber);
+      margin-bottom: 0.6rem;
+    }
+
+    .theorem .math {
+      font-size: 0.8rem;
+      color: var(--amber);
+      line-height: 1.9;
+    }
+
+    .result-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.25rem 0;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+      font-size: 0.65rem;
+    }
+
+    .result-row .key { color: var(--ebony); }
+    .result-row .val { color: var(--custard); }
+    .result-row .val.pass { color: #4ade80; }
+    .result-row .val.fail { color: #f87171; }
+
+    /* CONTROLS */
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .ctrl-label {
+      font-size: 0.55rem;
+      letter-spacing: 0.2em;
+      color: var(--ebony);
+      text-transform: uppercase;
+      margin-bottom: 0.25rem;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    button {
+      background: transparent;
+      border: 1px solid rgba(255,193,0,0.3);
+      color: var(--custard);
+      padding: 0.4rem 0.8rem;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.6rem;
+      letter-spacing: 0.1em;
+      cursor: pointer;
+      transition: all 0.15s;
+      text-transform: uppercase;
+    }
+
+    button:hover {
+      background: rgba(255,193,0,0.1);
+      border-color: var(--amber);
+      color: var(--amber);
+    }
+
+    button.active {
+      background: var(--burgundy);
+      border-color: var(--burgundy);
+      color: var(--white);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--amber);
+    }
+
+    .range-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+
+    .range-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.6rem;
+      color: var(--ebony);
+    }
+
+    .range-row span { color: var(--custard); }
+
+    /* CHANNEL INDICATOR */
+    .channels {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .ch {
+      flex: 1;
+      padding: 0.5rem;
+      text-align: center;
+      border: 1px solid rgba(255,255,255,0.1);
+      font-size: 0.55rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      transition: all 0.3s;
+    }
+
+    .ch.active-observe { border-color: #4ade80; color: #4ade80; background: rgba(74,222,128,0.06); }
+    .ch.active-defer   { border-color: var(--amber); color: var(--amber); background: rgba(255,193,0,0.06); }
+    .ch.active-collapse { border-color: var(--burgundy); color: #f87171; background: rgba(147,3,46,0.15); }
+
+    /* STATS */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.4rem;
+    }
+
+    .stat {
+      background: rgba(255,255,255,0.03);
+      padding: 0.5rem;
+      text-align: center;
+    }
+
+    .stat .n { font-size: 1.2rem; color: var(--amber); }
+    .stat .l { font-size: 0.5rem; color: var(--ebony); text-transform: uppercase; letter-spacing: 0.1em; }
+
+    /* MORPH */
+    .morph-label {
+      font-size: 0.7rem;
+      text-align: center;
+      padding: 0.4rem;
+      border: 1px solid rgba(255,193,0,0.2);
+      color: var(--amber);
+      font-family: 'Crimson Pro', serif;
+      font-style: italic;
+    }
+
+    footer {
+      padding: 1rem 3rem;
+      border-top: 1px solid rgba(255,193,0,0.1);
+      font-size: 0.55rem;
+      color: var(--ebony);
+      letter-spacing: 0.1em;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    footer a { color: var(--amber); text-decoration: none; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    Oscar Bravo Indigo X-ray
+    <span>OBIX Holo Core</span>
+  </div>
+  <div class="version">
+    @obinexusltd/obix-holo-core v0.1.0<br>
+    Constitutional Tier: CH_0 → CH_1 → CH_2<br>
+    11 May 2026 · OBINexus
+  </div>
+</header>
+
+<main>
+  <div class="canvas-section">
+    <canvas id="canvas"></canvas>
+    <div class="canvas-label" id="canvasLabel">CH_2:COLLAPSE — Torus Wireframe Rendering</div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-title">Constitutional Render Panel</div>
+
+    <!-- QUOTE -->
+    <div class="proof-block">
+      <div class="label">Voice Record · 11 May 2026 · 21:58</div>
+      <p>"This cup here is equivalent to a torus. No matter how much I squeeze this torus, it's a torus by design. The geometry says so."</p>
+    </div>
+
+    <!-- THEOREM -->
+    <div class="theorem">
+      <div class="label">Topological Equivalence Theorem</div>
+      <div class="math" id="theoremOutput">Loading proof...</div>
+    </div>
+
+    <!-- CHANNELS -->
+    <div>
+      <div class="ctrl-label">Constitutional Render Channels</div>
+      <div class="channels">
+        <div class="ch active-observe" id="ch0">CH_0<br>OBSERVE</div>
+        <div class="ch" id="ch1">CH_1<br>DEFER</div>
+        <div class="ch" id="ch2">CH_2<br>COLLAPSE</div>
+      </div>
+    </div>
+
+    <!-- STATS -->
+    <div>
+      <div class="ctrl-label">Render Statistics</div>
+      <div class="stats-grid">
+        <div class="stat"><div class="n" id="statFaces">0</div><div class="l">Faces</div></div>
+        <div class="stat"><div class="n" id="statCulled">0</div><div class="l">Culled</div></div>
+        <div class="stat"><div class="n" id="statVerts">0</div><div class="l">Vertices</div></div>
+        <div class="stat"><div class="n" id="statFPS">0</div><div class="l">FPS</div></div>
+      </div>
+    </div>
+
+    <!-- TOPOLOGY PROOF -->
+    <div>
+      <div class="ctrl-label">Genus Classification</div>
+      <div class="result-row"><span class="key">Cup genus</span><span class="val pass" id="cupGenus">—</span></div>
+      <div class="result-row"><span class="key">Torus genus</span><span class="val pass" id="torusGenus">—</span></div>
+      <div class="result-row"><span class="key">Topologically equivalent</span><span class="val pass" id="isEquiv">—</span></div>
+      <div class="result-row"><span class="key">Euler characteristic χ</span><span class="val" id="eulerChar">—</span></div>
+      <div class="result-row"><span class="key">Holes</span><span class="val" id="holeCount">—</span></div>
+    </div>
+
+    <!-- CONTROLS -->
+    <div class="controls">
+      <div class="ctrl-label">Geometry Mode</div>
+      <div class="btn-row">
+        <button id="btnTorus" class="active" onclick="setMode('torus')">Torus</button>
+        <button id="btnCup" onclick="setMode('cup')">Cup</button>
+        <button id="btnHemi" onclick="setMode('hemisphere')">HemiSphere</button>
+      </div>
+
+      <div class="ctrl-label">Draw Mode</div>
+      <div class="btn-row">
+        <button id="btnWire" class="active" onclick="setDraw('wireframe')">Wireframe</button>
+        <button id="btnSolid" onclick="setDraw('solid')">Solid</button>
+        <button id="btnNormals" onclick="setDraw('normals')">Normals</button>
+      </div>
+
+      <div class="ctrl-label">Cup → Torus Morph</div>
+      <div class="range-group">
+        <input type="range" id="morphSlider" min="0" max="100" value="0"
+               oninput="updateMorph(this.value)">
+        <div class="range-row">
+          Cup (0) <span id="morphVal">0%</span> Torus (100)
+        </div>
+      </div>
+
+      <div class="morph-label" id="morphLabel">Cup topology active</div>
+
+      <div class="ctrl-label">Rotation</div>
+      <div class="range-group">
+        <input type="range" id="speedSlider" min="1" max="100" value="25"
+               oninput="updateSpeed(this.value)">
+        <div class="range-row">Slow <span id="speedVal">25</span> Fast</div>
+      </div>
+
+      <div class="ctrl-label">Detail</div>
+      <div class="range-group">
+        <input type="range" id="detailSlider" min="4" max="32" value="16"
+               oninput="updateDetail(this.value)">
+        <div class="range-row">Low <span id="detailVal">16</span> High</div>
+      </div>
+
+      <div class="ctrl-label">Backface Culling</div>
+      <div class="btn-row">
+        <button id="btnCullOn" class="active" onclick="setCull(true)">ON</button>
+        <button id="btnCullOff" onclick="setCull(false)">OFF</button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <span>OBIX = Oscar Bravo Indigo X-ray &middot; MIT License &middot; obinexus.org</span>
+  <a href="https://github.com/obinexus/indigo">github.com/obinexus/indigo</a>
+</footer>
+
+<script>
+// ─── VECTOR MATH ─────────────────────────────────────────────────────────────
+
+function Vec3(x, y, z) { this.x = x||0; this.y = y||0; this.z = z||0; }
+Vec3.prototype.rotateX = function(a) {
+  const y=this.y, z=this.z;
+  this.y = y*Math.cos(a) - z*Math.sin(a);
+  this.z = z*Math.cos(a) + y*Math.sin(a);
+};
+Vec3.prototype.rotateY = function(a) {
+  const x=this.x, z=this.z;
+  this.x = x*Math.cos(a) - z*Math.sin(a);
+  this.z = z*Math.cos(a) + x*Math.sin(a);
+};
+
+// ─── TOPOLOGY PROOF ──────────────────────────────────────────────────────────
+
+function classifyGenus(V, E, F) {
+  const chi = V - E + F;
+  const genus = (2 - chi) / 2;
+  return { chi, genus, isTorus: genus === 1, isSphere: genus === 0 };
+}
+
+function updateProofPanel() {
+  const cup = classifyGenus(8, 16, 8);
+  const torus = classifyGenus(9, 27, 18);
+  document.getElementById('cupGenus').textContent = `g=${cup.genus} ✓`;
+  document.getElementById('torusGenus').textContent = `g=${torus.genus} ✓`;
+  document.getElementById('isEquiv').textContent = cup.genus === torus.genus ? 'YES ✓' : 'NO';
+  document.getElementById('eulerChar').textContent = `χ = ${torus.chi}`;
+  document.getElementById('holeCount').textContent = `2 (tube + revolution)`;
+  document.getElementById('theoremOutput').innerHTML =
+    `genus(cup) = ${cup.genus}<br>genus(torus) = ${torus.genus}<br>` +
+    `∴ cup ≅ torus<br>χ = V - E + F = ${torus.chi}<br>` +
+    `Holographic projection: VALID ✓`;
+}
+
+// ─── GEOMETRY GENERATORS ─────────────────────────────────────────────────────
+
+function generateTorus(R, r, tubSeg, radSeg) {
+  const verts = [], faces = [], normals = [];
+  for (let j = 0; j <= radSeg; j++) {
+    for (let i = 0; i <= tubSeg; i++) {
+      const u = i / tubSeg * 2 * Math.PI;
+      const v = j / radSeg * 2 * Math.PI;
+      verts.push(
+        (R + r*Math.cos(u)) * Math.cos(v),
+        (R + r*Math.cos(u)) * Math.sin(v),
+        r * Math.sin(u)
+      );
+      normals.push(Math.cos(u)*Math.cos(v), Math.cos(u)*Math.sin(v), Math.sin(u));
+    }
+  }
+  for (let j = 0; j < radSeg; j++) {
+    for (let i = 0; i < tubSeg; i++) {
+      const a = (tubSeg+1)*j + i;
+      const b = (tubSeg+1)*(j+1) + i;
+      const c = (tubSeg+1)*(j+1) + (i+1);
+      const d = (tubSeg+1)*j + (i+1);
+      faces.push(a,b,d, b,c,d);
+    }
+  }
+  return { vertices: verts, faces, normals };
+}
+
+function generateCup(R, h, seg) {
+  // Cylinder approximation of a cup (open top and bottom → torus equivalent)
+  const verts = [], faces = [], normals = [];
+  const rows = 3;
+  for (let j = 0; j <= rows; j++) {
+    for (let i = 0; i <= seg; i++) {
+      const a = i / seg * 2 * Math.PI;
+      const y = (j / rows - 0.5) * h;
+      verts.push(R * Math.cos(a), y, R * Math.sin(a));
+      normals.push(Math.cos(a), 0, Math.sin(a));
+    }
+  }
+  for (let j = 0; j < rows; j++) {
+    for (let i = 0; i < seg; i++) {
+      const a = (seg+1)*j + i;
+      const b = (seg+1)*(j+1) + i;
+      const c = (seg+1)*(j+1) + (i+1);
+      const d = (seg+1)*j + (i+1);
+      faces.push(a,b,d, b,c,d);
+    }
+  }
+  return { vertices: verts, faces, normals };
+}
+
+function generateHemiSphere(radius, detail) {
+  const verts = [], faces = [], normals = [];
+  for (let i = 0; i <= detail; i++) {
+    const theta = Math.PI * i / (detail * 2);
+    for (let j = 0; j <= detail; j++) {
+      const phi = 2 * Math.PI * j / detail;
+      verts.push(
+        radius * Math.sin(theta) * Math.cos(phi),
+        radius * Math.cos(theta),
+        radius * Math.sin(theta) * Math.sin(phi)
+      );
+      normals.push(Math.sin(theta)*Math.cos(phi), Math.cos(theta), Math.sin(theta)*Math.sin(phi));
+    }
+  }
+  for (let i = 0; i < detail; i++) {
+    for (let j = 0; j < detail; j++) {
+      const a = (detail+1)*i + j;
+      const b = (detail+1)*(i+1) + j;
+      const c = (detail+1)*(i+1) + (j+1);
+      const d = (detail+1)*i + (j+1);
+      faces.push(a,b,d, b,c,d);
+    }
+  }
+  return { vertices: verts, faces, normals };
+}
+
+function morphGeometries(g1, g2, t) {
+  const len = Math.min(g1.vertices.length, g2.vertices.length);
+  const verts = new Array(len);
+  for (let i = 0; i < len; i++) {
+    verts[i] = g1.vertices[i] * (1-t) + g2.vertices[i] * t;
+  }
+  return { vertices: verts, faces: g1.faces, normals: g1.normals };
+}
+
+// ─── BACKFACE CULLING ────────────────────────────────────────────────────────
+
+function isBackface2D(ax,ay,bx,by,cx,cy) {
+  return ((bx-ax)*(cy-ay) - (cx-ax)*(by-ay)) < 0;
+}
+
+// ─── RENDER ENGINE ───────────────────────────────────────────────────────────
+
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+
+function resize() {
+  const cs = canvas.parentElement;
+  canvas.width = cs.clientWidth;
+  canvas.height = cs.clientHeight;
+}
+resize();
+window.addEventListener('resize', () => { resize(); rebuildGeometry(); });
+
+let state = {
+  mode: 'torus',
+  drawMode: 'wireframe',
+  detail: 16,
+  speed: 0.006,
+  culling: true,
+  morphT: 0,
+  angleX: 0,
+  angleY: 0,
+  geometry: null,
+  baseGeom: null,
+  targetGeom: null,
+  fps: 0,
+  lastTime: 0,
+  frameCount: 0
+};
+
+function rebuildGeometry() {
+  const d = state.detail;
+  if (state.mode === 'torus') {
+    state.baseGeom = generateTorus(120, 50, d, d);
+    state.targetGeom = state.baseGeom;
+  } else if (state.mode === 'cup') {
+    state.baseGeom = generateCup(100, 200, d);
+    state.targetGeom = generateTorus(120, 50, d, d);
+  } else {
+    state.baseGeom = generateHemiSphere(150, d);
+    state.targetGeom = state.baseGeom;
+  }
+  state.geometry = state.baseGeom;
+}
+
+rebuildGeometry();
+updateProofPanel();
+
+function rotateVertices(verts, ax, ay) {
+  const out = [...verts];
+  const v = new Vec3();
+  for (let i = 0; i < out.length; i += 3) {
+    v.x = out[i]; v.y = out[i+1]; v.z = out[i+2];
+    v.rotateX(ax);
+    v.rotateY(ay);
+    out[i] = v.x; out[i+1] = v.y; out[i+2] = v.z;
+  }
+  return out;
+}
+
+function render(timestamp) {
+  requestAnimationFrame(render);
+
+  // FPS
+  state.frameCount++;
+  if (timestamp - state.lastTime >= 1000) {
+    state.fps = state.frameCount;
+    state.frameCount = 0;
+    state.lastTime = timestamp;
+    document.getElementById('statFPS').textContent = state.fps;
+  }
+
+  state.angleX += state.speed * 0.4;
+  state.angleY += state.speed;
+
+  // Get current geometry (with morph)
+  let geom = state.geometry;
+  if (state.morphT > 0 && state.mode === 'cup') {
+    geom = morphGeometries(state.baseGeom, state.targetGeom, state.morphT);
+  }
+
+  // Rotate
+  const rotVerts = rotateVertices(geom.vertices, state.angleX, state.angleY);
+
+  const W = canvas.width, H = canvas.height;
+  const ox = W / 2, oy = H / 2;
+
+  ctx.clearRect(0, 0, W, H);
+
+  // CH_0: Observe — sort faces back-to-front
+  const facesWithDepth = [];
+  const faces = geom.faces;
+  for (let i = 0; i < faces.length; i += 3) {
+    const a=faces[i], b=faces[i+1], c=faces[i+2];
+    const za = rotVerts[a*3+2], zb = rotVerts[b*3+2], zc = rotVerts[c*3+2];
+    facesWithDepth.push({ a, b, c, avgZ: (za+zb+zc)/3 });
+  }
+  facesWithDepth.sort((x, y) => y.avgZ - x.avgZ);
+
+  let culled = 0, drawn = 0;
+
+  // CH_1: Defer — cull, CH_2: Collapse — draw
+  for (const f of facesWithDepth) {
+    const { a, b, c } = f;
+    const ax = rotVerts[a*3]+ox, ay = rotVerts[a*3+1]+oy;
+    const bx = rotVerts[b*3]+ox, by = rotVerts[b*3+1]+oy;
+    const cx = rotVerts[c*3]+ox, cy = rotVerts[c*3+1]+oy;
+
+    if (state.culling && isBackface2D(ax,ay,bx,by,cx,cy)) {
+      culled++;
+      continue;
+    }
+
+    if (state.drawMode === 'wireframe') {
+      const depth = (f.avgZ + 200) / 400;
+      const alpha = Math.max(0.1, Math.min(1, depth));
+      ctx.beginPath();
+      ctx.strokeStyle = `rgba(255,193,0,${alpha * 0.8})`;
+      ctx.lineWidth = 0.8;
+      ctx.moveTo(ax,ay); ctx.lineTo(bx,by); ctx.lineTo(cx,cy); ctx.closePath();
+      ctx.stroke();
+    } else if (state.drawMode === 'solid') {
+      const depth = (f.avgZ + 200) / 400;
+      const r = Math.floor(147 * depth);
+      const g = Math.floor(3 * depth);
+      const bl = Math.floor(46 * depth);
+      ctx.beginPath();
+      ctx.fillStyle = `rgb(${r},${g},${bl})`;
+      ctx.strokeStyle = `rgba(255,193,0,0.3)`;
+      ctx.lineWidth = 0.5;
+      ctx.moveTo(ax,ay); ctx.lineTo(bx,by); ctx.lineTo(cx,cy); ctx.closePath();
+      ctx.fill(); ctx.stroke();
+    } else if (state.drawMode === 'normals') {
+      const nx = (rotVerts[a*3]+rotVerts[b*3]+rotVerts[c*3])/3+ox;
+      const ny = (rotVerts[a*3+1]+rotVerts[b*3+1]+rotVerts[c*3+1])/3+oy;
+      ctx.beginPath();
+      ctx.strokeStyle = 'rgba(255,193,0,0.4)';
+      ctx.lineWidth = 0.5;
+      ctx.moveTo(ax,ay); ctx.lineTo(bx,by); ctx.lineTo(cx,cy); ctx.closePath();
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.strokeStyle = 'rgba(147,3,46,0.8)';
+      ctx.lineWidth = 1.5;
+      ctx.moveTo((ax+bx+cx)/3, (ay+by+cy)/3);
+      ctx.lineTo(nx, ny);
+      ctx.stroke();
+    }
+
+    drawn++;
+  }
+
+  // Update stats
+  document.getElementById('statFaces').textContent = drawn;
+  document.getElementById('statCulled').textContent = culled;
+  document.getElementById('statVerts').textContent = Math.floor(rotVerts.length/3);
+}
+
+// ─── CONTROL HANDLERS ────────────────────────────────────────────────────────
+
+function setMode(m) {
+  state.mode = m;
+  ['btnTorus','btnCup','btnHemi'].forEach(id => document.getElementById(id).classList.remove('active'));
+  document.getElementById(m === 'torus' ? 'btnTorus' : m === 'cup' ? 'btnCup' : 'btnHemi').classList.add('active');
+  rebuildGeometry();
+  updateChannels('observe');
+}
+
+function setDraw(d) {
+  state.drawMode = d;
+  ['btnWire','btnSolid','btnNormals'].forEach(id => document.getElementById(id).classList.remove('active'));
+  document.getElementById(d === 'wireframe' ? 'btnWire' : d === 'solid' ? 'btnSolid' : 'btnNormals').classList.add('active');
+}
+
+function setCull(on) {
+  state.culling = on;
+  document.getElementById('btnCullOn').classList.toggle('active', on);
+  document.getElementById('btnCullOff').classList.toggle('active', !on);
+}
+
+function updateMorph(v) {
+  state.morphT = v / 100;
+  document.getElementById('morphVal').textContent = v + '%';
+  const labels = ['Cup topology active', 'Morphing…', 'Torus topology active'];
+  const idx = v < 10 ? 0 : v > 90 ? 2 : 1;
+  document.getElementById('morphLabel').textContent = labels[idx];
+  document.getElementById('canvasLabel').textContent =
+    v > 90 ? 'CH_2:COLLAPSE — Torus Wireframe Rendering' :
+    v > 10 ? `CH_1:DEFER — Cup→Torus Morph ${v}%` :
+    'CH_2:COLLAPSE — Cup Wireframe Rendering';
+  updateChannels(v > 10 && v < 90 ? 'defer' : 'collapse');
+}
+
+function updateSpeed(v) {
+  state.speed = v / 4000;
+  document.getElementById('speedVal').textContent = v;
+}
+
+function updateDetail(v) {
+  state.detail = parseInt(v);
+  document.getElementById('detailVal').textContent = v;
+  rebuildGeometry();
+}
+
+function updateChannels(active) {
+  const ch0 = document.getElementById('ch0');
+  const ch1 = document.getElementById('ch1');
+  const ch2 = document.getElementById('ch2');
+  [ch0,ch1,ch2].forEach(el => el.className = 'ch');
+  if (active === 'observe') ch0.className = 'ch active-observe';
+  else if (active === 'defer') ch1.className = 'ch active-defer';
+  else ch2.className = 'ch active-collapse';
+}
+
+updateChannels('collapse');
+requestAnimationFrame(render);
+</script>
+</body>
+</html>

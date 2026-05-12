@@ -1,0 +1,58 @@
+{
+  "name": "@obinexusltd/obix-holo-core",
+  "version": "0.1.0",
+  "description": "OBIX Holographic Core — 4D coordinate system, torus topology primitives, Z-buffer, backface culling, and constitutional render passes for MMUKO OS avatar layer",
+  "main": "dist/index.js",
+  "module": "dist/index.esm.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist/",
+    "src/",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "test": "node --experimental-vm-modules node_modules/.bin/jest",
+    "test:topology": "node tests/topology.test.js",
+    "demo": "npx serve demo",
+    "lint": "eslint src/**/*.ts"
+  },
+  "keywords": [
+    "obix",
+    "holographic",
+    "torus",
+    "topology",
+    "constitutional-computing",
+    "mmuko",
+    "webgl",
+    "canvas",
+    "3d",
+    "wireframe",
+    "zbuffer",
+    "obinexus"
+  ],
+  "author": "Nnamdi Michael Okpala <okpalan@protonmail.com> (https://obinexus.org)",
+  "license": "MIT",
+  "homepage": "https://github.com/obinexusmk2/obix-holo-core",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/obinexusmk2/obix-holo-core.git"
+  },
+  "dependencies": {
+    "@obinexusltd/obix": "^0.1.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.0.0",
+    "jest": "^29.0.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "obix": {
+    "phonetic": "Oscar Bravo Indigo X-ray",
+    "governance": "https://github.com/obinexus/indigo",
+    "layer": "holographic",
+    "constitutional_tier": "CH_0:observe | CH_1:defer | CH_2:collapse"
+  }
+}
