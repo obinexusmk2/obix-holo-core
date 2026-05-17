@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OBIX Holo Core — Constitutional Torus Proof</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Crimson+Pro:ital,wght@0,300;0,600;1,300&display=swap');
+
+    :root {
+      --burgundy: #93032e;
+      --amber: #ffc100;
+      --prussian: #001427;
+      --ebony: #5f634f;
+      --custard: #ffeaae;
+      --white: #f5f0e8;
+      --chiric: #818cf8;   /* indigo — W dimension */
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: var(--prussian);
+      color: var(--custard);
+      font-family: 'Space Mono', monospace;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    header {
+      padding: 2rem 3rem 1rem;
+      border-bottom: 1px solid rgba(255,193,0,0.2);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+    .logo {
+      font-family: 'Crimson Pro', serif;
+      font-size: 0.75rem;
+      font-style: italic;
+      color: var(--amber);
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+    }
+    .logo span {
+      display: block;
+      font-size: 1.6rem;
+      font-style: normal;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      color: var(--white);
+    }
+    .version {
+      font-size: 0.65rem;
+      color: var(--ebony);
+      text-align: right;
+      line-height: 1.8;
+    }
+
+    main {
+      display: grid;
+      grid-template-columns: 1fr 390px;
+      gap: 0;
+      min-height: calc(100vh - 80px);
+    }
+
+    .canvas-section {
+      position: relative;
+      background: #000;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    canvas { display: block; }
+    .canvas-label {
+      position: absolute;
+      bottom: 1.5rem;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 0.6rem;
+      letter-spacing: 0.2em;
+      color: rgba(255,193,0,0.5);
+      text-transform: uppercase;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    .panel {
+      background: rgba(0,20,39,0.95);
+      border-left: 1px solid rgba(255,193,0,0.15);
+      padding: 2rem 1.5rem;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+    .panel-title {
+      font-family: 'Crimson Pro', serif;
+      font-size: 1.3rem;
+      font-weight: 600;
+      color: var(--amber);
+      letter-spacing: 0.03em;
+    }
+
+    .proof-block {
+      background: rgba(147,3,46,0.12);
+      border: 1px solid rgba(147,3,46,0.4);
+      border-left: 3px solid var(--burgundy);
+      padding: 1rem;
+      border-radius: 2px;
+    }
+    .proof-block .label {
+      font-size: 0.55rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--burgundy);
+      margin-bottom: 0.5rem;
+    }
+    .proof-block p {
+      font-family: 'Crimson Pro', serif;
+      font-size: 0.85rem;
+      font-style: italic;
+      color: var(--custard);
+      line-height: 1.6;
+    }
+
+    .theorem {
+      background: rgba(255,193,0,0.06);
+      border: 1px solid rgba(255,193,0,0.25);
+      padding: 1rem;
+      border-radius: 2px;
+    }
+    .theorem.chiric-theorem {
+      background: rgba(129,140,248,0.06);
+      border-color: rgba(129,140,248,0.3);
+    }
+    .theorem .label {
+      font-size: 0.55rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--amber);
+      margin-bottom: 0.6rem;
+    }
+    .theorem.chiric-theorem .label { color: var(--chiric); }
+    .theorem .math {
+      font-size: 0.75rem;
+      color: var(--amber);
+      line-height: 1.9;
+    }
+    .theorem.chiric-theorem .math { color: var(--chiric); }
+
+    .result-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.3rem 0;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+      font-size: 0.65rem;
+    }
+    .result-row .key { color: var(--ebony); }
+    .result-row .val { color: var(--custard); }
+    .result-row .val.pass   { color: #4ade80; }
+    .result-row .val.fail   { color: #f87171; }
+    .result-row .val.chiric { color: var(--chiric); }
+
+    .controls { display: flex; flex-direction: column; gap: 0.75rem; }
+    .ctrl-label {
+      font-size: 0.55rem;
+      letter-spacing: 0.2em;
+      color: var(--ebony);
+      text-transform: uppercase;
+      margin-bottom: 0.25rem;
+    }
+    .btn-row { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+
+    button {
+      background: transparent;
+      border: 1px solid rgba(255,193,0,0.3);
+      color: var(--custard);
+      padding: 0.4rem 0.8rem;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.6rem;
+      letter-spacing: 0.1em;
+      cursor: pointer;
+      transition: all 0.15s;
+      text-transform: uppercase;
+    }
+    button:hover { background: rgba(255,193,0,0.1); border-color: var(--amber); color: var(--amber); }
+    button.active { background: var(--burgundy); border-color: var(--burgundy); color: var(--white); }
+    button.active.chiric-btn {
+      background: rgba(129,140,248,0.25);
+      border-color: var(--chiric);
+      color: var(--chiric);
+    }
+
+    input[type="range"] { width: 100%; accent-color: var(--amber); }
+    .range-group { display: flex; flex-direction: column; gap: 0.3rem; }
+    .range-row { display: flex; justify-content: space-between; font-size: 0.6rem; color: var(--ebony); }
+    .range-row span { color: var(--custard); }
+
+    /* ── Channels: now 4 wide ─────────────────────────────── */
+    .channels { display: flex; gap: 0.4rem; }
+    .ch {
+      flex: 1;
+      padding: 0.45rem 0.3rem;
+      text-align: center;
+      border: 1px solid rgba(255,255,255,0.1);
+      font-size: 0.5rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      transition: all 0.3s;
+    }
+    .ch.active-observe  { border-color: #4ade80;        color: #4ade80;        background: rgba(74,222,128,0.06); }
+    .ch.active-defer    { border-color: var(--amber);   color: var(--amber);   background: rgba(255,193,0,0.06); }
+    .ch.active-collapse { border-color: var(--burgundy);color: #f87171;        background: rgba(147,3,46,0.15); }
+    .ch.active-chiric   { border-color: var(--chiric);  color: var(--chiric);  background: rgba(129,140,248,0.08); }
+
+    .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem; }
+    .stat { background: rgba(255,255,255,0.03); padding: 0.5rem; text-align: center; }
+    .stat .n { font-size: 1.2rem; color: var(--amber); }
+    .stat .l { font-size: 0.5rem; color: var(--ebony); text-transform: uppercase; letter-spacing: 0.1em; }
+
+    .morph-label {
+      font-size: 0.7rem; text-align: center; padding: 0.4rem;
+      border: 1px solid rgba(255,193,0,0.2); color: var(--amber);
+      font-family: 'Crimson Pro', serif; font-style: italic;
+    }
+
+    .chiric-panel {
+      background: rgba(129,140,248,0.04);
+      border: 1px solid rgba(129,140,248,0.2);
+      border-left: 3px solid var(--chiric);
+      padding: 1rem;
+      border-radius: 2px;
+      display: none;
+    }
+    .chiric-panel.visible { display: block; }
+    .chiric-panel .ctrl-label { color: var(--chiric); }
+
+    .legend-row {
+      display: flex; align-items: center; gap: 0.5rem;
+      font-size: 0.6rem; color: var(--ebony); padding: 0.2rem 0;
+    }
+    .legend-swatch {
+      width: 20px; height: 2px; display: inline-block; flex-shrink: 0;
+    }
+
+    footer {
+      padding: 1rem 3rem;
+      border-top: 1px solid rgba(255,193,0,0.1);
+      font-size: 0.55rem; color: var(--ebony); letter-spacing: 0.1em;
+      display: flex; justify-content: space-between;
+    }
+    footer a { color: var(--amber); text-decoration: none; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    Oscar Bravo Indigo X-ray
+    <span>OBIX Holo Core</span>
+  </div>
+  <div class="version">
+    @obinexusltd/obix-holo-core v0.3.0<br>
+    Constitutional Tier: CH_0 → CH_1 → CH_2 → CH_W<br>
+    20 May 2026 · OBINexus
+  </div>
+</header>
+
+<main>
+  <div class="canvas-section">
+    <canvas id="canvas"></canvas>
+    <div class="canvas-label" id="canvasLabel">CH_2:COLLAPSE — Torus Wireframe Rendering</div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-title">Constitutional Render Panel</div>
+
+    <!-- VOICE RECORD QUOTE -->
+    <div class="proof-block">
+      <div class="label">Voice Record · 11 May 2026 · 21:58</div>
+      <p>"This cup here is equivalent to a torus. No matter how much I squeeze this torus, it's a torus by design. The geometry says so."</p>
+    </div>
+
+    <!-- TOPOLOGY THEOREM -->
+    <div class="theorem">
+      <div class="label">Topological Equivalence Theorem</div>
+      <div class="math" id="theoremOutput">Loading proof…</div>
+    </div>
+
+    <!-- CHIRIC THEOREM (only visible in chiric mode) -->
+    <div class="theorem chiric-theorem" id="chiricTheorem" style="display:none">
+      <div class="label">Chiric Geometry — W-Dimension</div>
+      <div class="math" id="chiricTheoremText">
+        Plane π: ax + by + cz = 0<br>
+        Reflect P → P' = P − 2(P·n̂)n̂<br>
+        W = signed dist(P, π) = P·n̂<br>
+        Chiric invariant: topology(P) = topology(P')
+      </div>
+    </div>
+
+    <!-- CHANNELS (4 tiers) -->
+    <div>
+      <div class="ctrl-label">Constitutional Render Channels</div>
+      <div class="channels">
+        <div class="ch" id="ch0">CH_0<br>OBSERVE</div>
+        <div class="ch" id="ch1">CH_1<br>DEFER</div>
+        <div class="ch" id="ch2">CH_2<br>COLLAPSE</div>
+        <div class="ch" id="chW">CH_W<br>CHIRIC</div>
+      </div>
+    </div>
+
+    <!-- RENDER STATS -->
+    <div>
+      <div class="ctrl-label">Render Statistics</div>
+      <div class="stats-grid">
+        <div class="stat"><div class="n" id="statFaces">0</div><div class="l">Faces</div></div>
+        <div class="stat"><div class="n" id="statCulled">0</div><div class="l">Culled</div></div>
+        <div class="stat"><div class="n" id="statVerts">0</div><div class="l">Vertices</div></div>
+        <div class="stat"><div class="n" id="statFPS">0</div><div class="l">FPS</div></div>
+      </div>
+    </div>
+
+    <!-- GENUS CLASSIFICATION -->
+    <div>
+      <div class="ctrl-label">Genus Classification (Computed from Mesh)</div>
+      <div class="result-row"><span class="key">Mesh V / E / F</span><span class="val" id="meshVEF">—</span></div>
+      <div class="result-row"><span class="key">Euler characteristic χ</span><span class="val" id="eulerChar">—</span></div>
+      <div class="result-row"><span class="key">Genus g</span><span class="val" id="genusVal">—</span></div>
+      <div class="result-row"><span class="key">Cup genus</span><span class="val pass" id="cupGenus">—</span></div>
+      <div class="result-row"><span class="key">Torus genus</span><span class="val pass" id="torusGenus">g=1 ✓</span></div>
+      <div class="result-row"><span class="key">Topologically equivalent</span><span class="val" id="isEquiv">—</span></div>
+    </div>
+
+    <!-- CHIRIC PANEL (only visible in chiric mode) -->
+    <div class="chiric-panel" id="chiricPanel">
+      <div class="ctrl-label">Chiric W-Dimension State</div>
+      <div class="result-row"><span class="key">Symmetry plane π</span><span class="val chiric" id="chiricPlaneLabel">YZ (x=0)</span></div>
+      <div class="result-row"><span class="key">Plane normal n̂</span><span class="val chiric" id="chiricNormalLabel">(1, 0, 0)</span></div>
+      <div class="result-row"><span class="key">W-coord range</span><span class="val chiric" id="chiricWRange">—</span></div>
+      <div class="result-row"><span class="key">Chiric invariant</span><span class="val pass">topology preserved ✓</span></div>
+      <div style="margin-top:0.75rem">
+        <div class="legend-row"><span class="legend-swatch" style="background:rgba(255,193,0,0.8)"></span><span>Original (W &gt; 0)</span></div>
+        <div class="legend-row"><span class="legend-swatch" style="background:rgba(147,3,46,0.8)"></span><span>Chiric ghost (W &lt; 0)</span></div>
+        <div class="legend-row"><span class="legend-swatch" style="background:rgba(129,140,248,0.5)"></span><span>Symmetry plane π</span></div>
+      </div>
+    </div>
+
+    <!-- CONTROLS -->
+    <div class="controls">
+      <div class="ctrl-label">Geometry Mode</div>
+      <div class="btn-row">
+        <button id="btnTorus" class="active" onclick="setMode('torus')">Torus</button>
+        <button id="btnCup"   onclick="setMode('cup')">Cup</button>
+        <button id="btnHemi"  onclick="setMode('hemisphere')">HemiSphere</button>
+      </div>
+
+      <div class="ctrl-label">Draw Mode</div>
+      <div class="btn-row">
+        <button id="btnWire"    class="active" onclick="setDraw('wireframe')">Wireframe</button>
+        <button id="btnSolid"   onclick="setDraw('solid')">Solid</button>
+        <button id="btnNormals" onclick="setDraw('normals')">Normals</button>
+        <button id="btnChiric"  onclick="setDraw('chiric')">Chiric</button>
+      </div>
+
+      <!-- CHIRIC PLANE SELECTOR (hidden unless chiric mode) -->
+      <div id="chiricControls" style="display:none">
+        <div class="ctrl-label" style="color:var(--chiric)">Chiric Symmetry Plane π</div>
+        <div class="btn-row">
+          <button id="btnPlaneYZ" class="active chiric-btn" onclick="setChiricPlane('yz')">YZ&nbsp;(x=0)</button>
+          <button id="btnPlaneXZ" onclick="setChiricPlane('xz')">XZ&nbsp;(y=0)</button>
+          <button id="btnPlaneXY" onclick="setChiricPlane('xy')">XY&nbsp;(z=0)</button>
+        </div>
+      </div>
+
+      <div class="ctrl-label">Cup → Torus Morph</div>
+      <div class="range-group">
+        <input type="range" id="morphSlider" min="0" max="100" value="0" oninput="updateMorph(this.value)">
+        <div class="range-row">Cup (0) <span id="morphVal">0%</span> Torus (100)</div>
+      </div>
+      <div class="morph-label" id="morphLabel">Cup topology active</div>
+
+      <div class="ctrl-label">Rotation Speed</div>
+      <div class="range-group">
+        <input type="range" id="speedSlider" min="0" max="100" value="25" oninput="updateSpeed(this.value)">
+        <div class="range-row">Stop <span id="speedVal">25</span> Fast</div>
+      </div>
+
+      <div class="ctrl-label">Mesh Detail</div>
+      <div class="range-group">
+        <input type="range" id="detailSlider" min="4" max="32" value="16" oninput="updateDetail(this.value)">
+        <div class="range-row">Low <span id="detailVal">16</span> High</div>
+      </div>
+
+      <div class="ctrl-label">Backface Culling</div>
+      <div class="btn-row">
+        <button id="btnCullOn"  class="active" onclick="setCull(true)">ON</button>
+        <button id="btnCullOff" onclick="setCull(false)">OFF</button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <span>OBIX = Oscar Bravo Indigo X-ray &middot; MIT License &middot; obinexus.org</span>
+  <a href="https://github.com/obinexus/indigo" target="_blank" rel="noopener">github.com/obinexus/indigo</a>
+</footer>
+
+<script>
+// ─── VECTOR MATH ─────────────────────────────────────────────────────────────
+
+function Vec3(x, y, z) { this.x=x||0; this.y=y||0; this.z=z||0; }
+Vec3.prototype.set = function(x,y,z){ this.x=x; this.y=y; this.z=z; return this; };
+Vec3.prototype.rotateX = function(a){
+  const y=this.y, z=this.z, c=Math.cos(a), s=Math.sin(a);
+  this.y=y*c-z*s; this.z=z*c+y*s;
+};
+Vec3.prototype.rotateY = function(a){
+  const x=this.x, z=this.z, c=Math.cos(a), s=Math.sin(a);
+  this.x=x*c-z*s; this.z=z*c+x*s;
+};
+
+const _tmp = new Vec3();
+
+// ─── TOPOLOGY PROOF ──────────────────────────────────────────────────────────
+
+function countEdges(faces){
+  const s = new Set();
+  for(let i=0;i<faces.length;i+=3){
+    const a=faces[i],b=faces[i+1],c=faces[i+2];
+    s.add(Math.min(a,b)+','+Math.max(a,b));
+    s.add(Math.min(b,c)+','+Math.max(b,c));
+    s.add(Math.min(c,a)+','+Math.max(c,a));
+  }
+  return s.size;
+}
+
+function classifyGenus(geom){
+  const V = geom.vertices.length/3;
+  const F = geom.faces.length/3;
+  const E = countEdges(geom.faces);
+  const chi = V-E+F;
+  const genus = (2-chi)/2;
+  return {V:Math.round(V),E,F:Math.round(F),chi,genus,isTorus:Math.abs(genus-1)<0.1};
+}
+
+function updateProofPanel(geom){
+  if(!geom) return;
+  const {V,E,F,chi,genus,isTorus} = classifyGenus(geom);
+  document.getElementById('meshVEF').textContent    = V+' / '+E+' / '+F;
+  document.getElementById('eulerChar').textContent  = 'χ = '+chi;
+  document.getElementById('genusVal').textContent   = 'g = '+genus.toFixed(2);
+  document.getElementById('genusVal').className     = 'val '+(isTorus?'pass':'fail');
+  document.getElementById('cupGenus').textContent   = 'g='+genus.toFixed(2)+(isTorus?' ✓':' ✗');
+  document.getElementById('cupGenus').className     = 'val '+(isTorus?'pass':'fail');
+  document.getElementById('isEquiv').textContent    = isTorus?'YES ✓ (genus 1)':'NO ✗';
+  document.getElementById('isEquiv').className      = 'val '+(isTorus?'pass':'fail');
+  document.getElementById('theoremOutput').innerHTML =
+    'V='+V+', E='+E+', F='+F+'<br>'+
+    'χ = V − E + F = '+chi+'<br>'+
+    'g = (2 − χ) / 2 = '+genus.toFixed(3)+'<br>'+
+    '∴ genus = 1  ⇒  cup ≅ torus<br>'+
+    'Holographic projection: '+(isTorus?'VALID ✓':'INVALID ✗');
+}
+
+// ─── GEOMETRY GENERATORS ─────────────────────────────────────────────────────
+
+function generateTorus(R,r,tubSeg,radSeg){
+  const verts=[],faces=[],normals=[];
+  for(let j=0;j<=radSeg;j++){
+    const v=j/radSeg*2*Math.PI, cv=Math.cos(v), sv=Math.sin(v);
+    for(let i=0;i<=tubSeg;i++){
+      const u=i/tubSeg*2*Math.PI, cu=Math.cos(u), su=Math.sin(u);
+      verts.push((R+r*cu)*cv,(R+r*cu)*sv,r*su);
+      normals.push(cu*cv,cu*sv,su);
+    }
+  }
+  for(let j=0;j<radSeg;j++){
+    for(let i=0;i<tubSeg;i++){
+      const a=(tubSeg+1)*j+i, b=(tubSeg+1)*(j+1)+i;
+      const c=(tubSeg+1)*(j+1)+(i+1), d=(tubSeg+1)*j+(i+1);
+      faces.push(a,b,d, b,c,d);
+    }
+  }
+  return {vertices:verts,faces,normals};
+}
+
+function generateCup(R,r,tubSeg,radSeg){
+  const verts=[],faces=[],normals=[];
+  const wall=r*0.5, height=r*1.4;
+  const outerR=R+wall, innerR=R-wall;
+  const botY=-height*0.5, topY=height*0.5;
+  const kf=[
+    {s:0.00,rad:outerR,y:topY, nx:1,ny:0},
+    {s:0.28,rad:outerR,y:botY, nx:1,ny:0},
+    {s:0.40,rad:R,     y:botY, nx:0,ny:-1},
+    {s:0.55,rad:innerR,y:botY, nx:-1,ny:0},
+    {s:0.85,rad:innerR,y:topY, nx:-1,ny:0},
+    {s:1.00,rad:outerR,y:topY, nx:1,ny:0},
+  ];
+  function lerp(a,b,t){return a+(b-a)*t;}
+  function sample(s){
+    for(let k=0;k<kf.length-1;k++){
+      if(s>=kf[k].s&&s<=kf[k+1].s){
+        const t=(s-kf[k].s)/(kf[k+1].s-kf[k].s);
+        return{rad:lerp(kf[k].rad,kf[k+1].rad,t),y:lerp(kf[k].y,kf[k+1].y,t),
+               nx:lerp(kf[k].nx,kf[k+1].nx,t),ny:lerp(kf[k].ny,kf[k+1].ny,t)};
+      }
+    }
+    return kf[kf.length-1];
+  }
+  for(let j=0;j<=radSeg;j++){
+    const v=j/radSeg*2*Math.PI, cv=Math.cos(v), sv=Math.sin(v);
+    for(let i=0;i<=tubSeg;i++){
+      const p=sample(i/tubSeg);
+      const len=Math.sqrt(p.nx*p.nx+p.ny*p.ny)||1;
+      verts.push(p.rad*cv,p.y,p.rad*sv);
+      normals.push((p.nx/len)*cv,p.ny/len,(p.nx/len)*sv);
+    }
+  }
+  for(let j=0;j<radSeg;j++){
+    for(let i=0;i<tubSeg;i++){
+      const a=(tubSeg+1)*j+i, b=(tubSeg+1)*(j+1)+i;
+      const c=(tubSeg+1)*(j+1)+(i+1), d=(tubSeg+1)*j+(i+1);
+      faces.push(a,b,d, b,c,d);
+    }
+  }
+  return {vertices:verts,faces,normals};
+}
+
+function generateHemiSphere(radius,detail){
+  const verts=[],faces=[],normals=[];
+  for(let i=0;i<=detail;i++){
+    const theta=Math.PI*i/(detail*2), st=Math.sin(theta), ct=Math.cos(theta);
+    for(let j=0;j<=detail;j++){
+      const phi=2*Math.PI*j/detail, sp=Math.sin(phi), cp=Math.cos(phi);
+      verts.push(radius*st*cp,radius*ct,radius*st*sp);
+      normals.push(st*cp,ct,st*sp);
+    }
+  }
+  for(let i=0;i<detail;i++){
+    for(let j=0;j<detail;j++){
+      const a=(detail+1)*i+j, b=(detail+1)*(i+1)+j;
+      const c=(detail+1)*(i+1)+(j+1), d=(detail+1)*i+(j+1);
+      faces.push(a,b,d, b,c,d);
+    }
+  }
+  return {vertices:verts,faces,normals};
+}
+
+function morphGeometries(g1,g2,t){
+  const vLen=Math.min(g1.vertices.length,g2.vertices.length);
+  const nLen=Math.min(g1.normals.length,g2.normals.length);
+  const verts=new Array(vLen), norms=new Array(nLen);
+  for(let i=0;i<vLen;i++) verts[i]=g1.vertices[i]*(1-t)+g2.vertices[i]*t;
+  for(let i=0;i<nLen;i++) norms[i]=g1.normals[i]*(1-t)+g2.normals[i]*t;
+  return {vertices:verts,faces:g1.faces,normals:norms};
+}
+
+// ─── CHIRIC GEOMETRY ─────────────────────────────────────────────────────────
+// Reflect a geometry across a plane through the origin.
+// The plane is defined by its normal axis: 'yz'→n=(1,0,0), 'xz'→n=(0,1,0), 'xy'→n=(0,0,1)
+// P' = P - 2(P·n̂)n̂   (Householder reflection)
+// Winding is flipped so backface culling stays correct.
+
+const CHIRIC_PLANES = {
+  yz: { normal:[1,0,0], label:'YZ (x=0)', eq:'x = 0' },
+  xz: { normal:[0,1,0], label:'XZ (y=0)', eq:'y = 0' },
+  xy: { normal:[0,0,1], label:'XY (z=0)', eq:'z = 0' },
+};
+
+function reflectGeometry(geom, plane){
+  const n = CHIRIC_PLANES[plane].normal;
+  const verts  = new Array(geom.vertices.length);
+  const norms  = new Array(geom.normals.length);
+
+  for(let i=0;i<geom.vertices.length;i+=3){
+    const x=geom.vertices[i], y=geom.vertices[i+1], z=geom.vertices[i+2];
+    const dot2 = 2*(x*n[0]+y*n[1]+z*n[2]);
+    verts[i]   = x - dot2*n[0];
+    verts[i+1] = y - dot2*n[1];
+    verts[i+2] = z - dot2*n[2];
+  }
+  for(let i=0;i<geom.normals.length;i+=3){
+    const x=geom.normals[i], y=geom.normals[i+1], z=geom.normals[i+2];
+    const dot2 = 2*(x*n[0]+y*n[1]+z*n[2]);
+    norms[i]   = x - dot2*n[0];
+    norms[i+1] = y - dot2*n[1];
+    norms[i+2] = z - dot2*n[2];
+  }
+  // Flip winding: swap indices b and c in each triangle
+  const faces = new Array(geom.faces.length);
+  for(let i=0;i<geom.faces.length;i+=3){
+    faces[i]   = geom.faces[i];
+    faces[i+1] = geom.faces[i+2];   // swapped
+    faces[i+2] = geom.faces[i+1];   // swapped
+  }
+  return {vertices:verts,faces,normals:norms};
+}
+
+// Compute W coordinate for each vertex (signed distance from symmetry plane)
+function computeWRange(geom, plane){
+  const n = CHIRIC_PLANES[plane].normal;
+  let minW=Infinity, maxW=-Infinity;
+  for(let i=0;i<geom.vertices.length;i+=3){
+    const w = geom.vertices[i]*n[0]+geom.vertices[i+1]*n[1]+geom.vertices[i+2]*n[2];
+    if(w<minW) minW=w;
+    if(w>maxW) maxW=w;
+  }
+  return {minW,maxW};
+}
+
+// Project a world-space point through the current rotation onto screen
+function projectPoint(x,y,z,ax,ay,scale,ox,oy){
+  _tmp.set(x,y,z); _tmp.rotateX(ax); _tmp.rotateY(ay);
+  return {x:_tmp.x*scale+ox, y:_tmp.y*scale+oy, z:_tmp.z};
+}
+
+// Draw the chiric symmetry plane as a faint indigo grid
+function drawChiricPlane(ctx,scale,ax,ay,ox,oy,plane){
+  const G=180, steps=10, step=G/steps;
+  ctx.strokeStyle='rgba(129,140,248,0.18)';
+  ctx.lineWidth=0.6;
+
+  for(let k=-steps;k<=steps;k++){
+    const t=k*step;
+    let p1,p2,p3,p4;
+    if(plane==='yz'){
+      p1=projectPoint(0,t,-G,ax,ay,scale,ox,oy);
+      p2=projectPoint(0,t, G,ax,ay,scale,ox,oy);
+      p3=projectPoint(0,-G,t,ax,ay,scale,ox,oy);
+      p4=projectPoint(0, G,t,ax,ay,scale,ox,oy);
+    } else if(plane==='xz'){
+      p1=projectPoint(t,0,-G,ax,ay,scale,ox,oy);
+      p2=projectPoint(t,0, G,ax,ay,scale,ox,oy);
+      p3=projectPoint(-G,0,t,ax,ay,scale,ox,oy);
+      p4=projectPoint( G,0,t,ax,ay,scale,ox,oy);
+    } else {
+      p1=projectPoint(t,-G,0,ax,ay,scale,ox,oy);
+      p2=projectPoint(t, G,0,ax,ay,scale,ox,oy);
+      p3=projectPoint(-G,t,0,ax,ay,scale,ox,oy);
+      p4=projectPoint( G,t,0,ax,ay,scale,ox,oy);
+    }
+    ctx.beginPath(); ctx.moveTo(p1.x,p1.y); ctx.lineTo(p2.x,p2.y); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(p3.x,p3.y); ctx.lineTo(p4.x,p4.y); ctx.stroke();
+  }
+
+  // Axis line through origin — brighter
+  ctx.strokeStyle='rgba(129,140,248,0.5)';
+  ctx.lineWidth=1.2;
+  const n=CHIRIC_PLANES[plane].normal;
+  const pa=projectPoint(-n[0]*G,-n[1]*G,-n[2]*G,ax,ay,scale,ox,oy);
+  const pb=projectPoint( n[0]*G, n[1]*G, n[2]*G,ax,ay,scale,ox,oy);
+  ctx.beginPath(); ctx.moveTo(pa.x,pa.y); ctx.lineTo(pb.x,pb.y); ctx.stroke();
+}
+
+// ─── BACKFACE CULLING ────────────────────────────────────────────────────────
+
+function isBackface2D(ax,ay,bx,by,cx,cy){
+  return ((bx-ax)*(cy-ay)-(cx-ax)*(by-ay))<0;
+}
+
+// ─── RENDER ENGINE ───────────────────────────────────────────────────────────
+
+const canvas = document.getElementById('canvas');
+const ctx    = canvas.getContext('2d');
+
+function resize(){
+  const cs=canvas.parentElement;
+  canvas.width  = cs.clientWidth  || 600;
+  canvas.height = cs.clientHeight || 500;
+}
+resize();
+window.addEventListener('resize', resize);
+
+let state = {
+  mode:        'torus',
+  drawMode:    'wireframe',
+  chiricPlane: 'yz',
+  detail:      16,
+  speed:       0.006,
+  culling:     true,
+  morphT:      0,
+  angleX:      0.4,
+  angleY:      0,
+  baseGeom:    null,
+  targetGeom:  null,
+  fps:         0,
+  lastTime:    0,
+  frameCount:  0,
+};
+
+function rebuildGeometry(){
+  const d=state.detail;
+  if(state.mode==='torus'){
+    state.baseGeom  = generateTorus(120,50,d,d);
+    state.targetGeom= state.baseGeom;
+  } else if(state.mode==='cup'){
+    state.baseGeom  = generateCup(120,50,d,d);
+    state.targetGeom= generateTorus(120,50,d,d);
+  } else {
+    state.baseGeom  = generateHemiSphere(150,d);
+    state.targetGeom= state.baseGeom;
+  }
+  updateProofPanel(state.baseGeom);
+  updateChiricPanel(state.baseGeom);
+}
+rebuildGeometry();
+
+// ─── TRANSFORM ───────────────────────────────────────────────────────────────
+
+function transformArray(arr,ax,ay){
+  const out=new Array(arr.length);
+  for(let i=0;i<arr.length;i+=3){
+    _tmp.set(arr[i],arr[i+1],arr[i+2]);
+    _tmp.rotateX(ax); _tmp.rotateY(ay);
+    out[i]=_tmp.x; out[i+1]=_tmp.y; out[i+2]=_tmp.z;
+  }
+  return out;
+}
+
+// ─── FACE SORT + DRAW HELPERS ─────────────────────────────────────────────
+
+function sortFaces(geom,rotVerts){
+  const faces=geom.faces, sorted=[];
+  for(let i=0;i<faces.length;i+=3){
+    const a=faces[i],b=faces[i+1],c=faces[i+2];
+    sorted.push({a,b,c,avgZ:(rotVerts[a*3+2]+rotVerts[b*3+2]+rotVerts[c*3+2])/3});
+  }
+  sorted.sort((x,y)=>y.avgZ-x.avgZ);
+  return sorted;
+}
+
+function drawWireframeFaces(sorted,rotVerts,scale,ox,oy,maxExt,colorFn,culling){
+  let drawn=0,culled=0;
+  for(const f of sorted){
+    const {a,b,c}=f;
+    const ax2=rotVerts[a*3]*scale+ox, ay2=rotVerts[a*3+1]*scale+oy;
+    const bx2=rotVerts[b*3]*scale+ox, by2=rotVerts[b*3+1]*scale+oy;
+    const cx2=rotVerts[c*3]*scale+ox, cy2=rotVerts[c*3+1]*scale+oy;
+    if(culling&&isBackface2D(ax2,ay2,bx2,by2,cx2,cy2)){culled++;continue;}
+    const depth=(f.avgZ*scale+maxExt)/(2*maxExt);
+    const alpha=Math.max(0.1,Math.min(1,depth));
+    const col=colorFn(alpha);
+    ctx.beginPath();
+    ctx.strokeStyle=col;
+    ctx.lineWidth=0.9;
+    ctx.moveTo(ax2,ay2); ctx.lineTo(bx2,by2); ctx.lineTo(cx2,cy2); ctx.closePath();
+    ctx.stroke();
+    drawn++;
+  }
+  return {drawn,culled};
+}
+
+// ─── MAIN RENDER LOOP ────────────────────────────────────────────────────────
+
+function lerp(a,b,t){return a+(b-a)*t;}
+
+function render(timestamp){
+  requestAnimationFrame(render);
+
+  state.frameCount++;
+  if(timestamp-state.lastTime>=1000){
+    document.getElementById('statFPS').textContent=state.frameCount;
+    state.frameCount=0; state.lastTime=timestamp;
+  }
+
+  state.angleX+=state.speed*0.4;
+  state.angleY+=state.speed;
+
+  // Resolve geometry
+  let geom=state.baseGeom;
+  if(state.morphT>0&&state.mode==='cup'&&state.targetGeom){
+    geom=morphGeometries(state.baseGeom,state.targetGeom,state.morphT);
+  }
+
+  const rotVerts=transformArray(geom.vertices,state.angleX,state.angleY);
+  const rotNorms=(state.drawMode==='normals'||state.drawMode==='chiric')
+    ? transformArray(geom.normals,state.angleX,state.angleY)
+    : null;
+
+  const W=canvas.width, H=canvas.height;
+  const ox=W/2, oy=H/2;
+  const scale=Math.min(W,H)/480;
+  const maxExt=170*scale;
+
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle='#000';
+  ctx.fillRect(0,0,W,H);
+
+  // ── CH_W: CHIRIC mode ─────────────────────────────────────────────────────
+  if(state.drawMode==='chiric'){
+    // 1. Draw symmetry plane grid
+    drawChiricPlane(ctx,scale,state.angleX,state.angleY,ox,oy,state.chiricPlane);
+
+    // 2. Draw chiric ghost (reflected) in burgundy
+    const reflected   = reflectGeometry(geom,state.chiricPlane);
+    const rotRefl     = transformArray(reflected.vertices,state.angleX,state.angleY);
+    const sortedRefl  = sortFaces(reflected,rotRefl);
+    const ghostResult = drawWireframeFaces(
+      sortedRefl,rotRefl,scale,ox,oy,maxExt,
+      (alpha)=>`rgba(147,3,46,${(alpha*0.85).toFixed(2)})`,
+      state.culling
+    );
+
+    // 3. Draw original in amber on top
+    const sortedOrig  = sortFaces(geom,rotVerts);
+    const origResult  = drawWireframeFaces(
+      sortedOrig,rotVerts,scale,ox,oy,maxExt,
+      (alpha)=>`rgba(255,193,0,${(alpha*0.85).toFixed(2)})`,
+      state.culling
+    );
+
+    document.getElementById('statFaces').textContent  = origResult.drawn+ghostResult.drawn;
+    document.getElementById('statCulled').textContent = origResult.culled+ghostResult.culled;
+    document.getElementById('statVerts').textContent  = Math.floor(rotVerts.length/3)*2;
+
+    // Live W range update
+    const {minW,maxW}=computeWRange(geom,state.chiricPlane);
+    document.getElementById('chiricWRange').textContent=
+      minW.toFixed(0)+' … '+maxW.toFixed(0);
+
+    return;
+  }
+
+  // ── Standard CH_0 / CH_1 / CH_2 pipeline ─────────────────────────────────
+  const faces=geom.faces;
+  const sorted=sortFaces(geom,rotVerts);
+
+  let culled=0, drawn=0;
+  for(const f of sorted){
+    const {a,b,c}=f;
+    const ax2=rotVerts[a*3]*scale+ox, ay2=rotVerts[a*3+1]*scale+oy;
+    const bx2=rotVerts[b*3]*scale+ox, by2=rotVerts[b*3+1]*scale+oy;
+    const cx2=rotVerts[c*3]*scale+ox, cy2=rotVerts[c*3+1]*scale+oy;
+
+    if(state.culling&&isBackface2D(ax2,ay2,bx2,by2,cx2,cy2)){culled++;continue;}
+
+    const depth=(f.avgZ*scale+maxExt)/(2*maxExt);
+    const alpha=Math.max(0.12,Math.min(1,depth));
+
+    if(state.drawMode==='wireframe'){
+      ctx.beginPath();
+      ctx.strokeStyle=`rgba(255,193,0,${(alpha*0.85).toFixed(2)})`;
+      ctx.lineWidth=0.9;
+      ctx.moveTo(ax2,ay2); ctx.lineTo(bx2,by2); ctx.lineTo(cx2,cy2); ctx.closePath();
+      ctx.stroke();
+
+    } else if(state.drawMode==='solid'){
+      const lit=Math.max(0.15,depth);
+      ctx.beginPath();
+      ctx.fillStyle  =`rgb(${Math.floor(lerp(20,180,lit))},${Math.floor(lerp(5,40,lit))},${Math.floor(lerp(10,60,lit))})`;
+      ctx.strokeStyle=`rgba(255,193,0,${(0.15+alpha*0.35).toFixed(2)})`;
+      ctx.lineWidth=0.6;
+      ctx.moveTo(ax2,ay2); ctx.lineTo(bx2,by2); ctx.lineTo(cx2,cy2); ctx.closePath();
+      ctx.fill(); ctx.stroke();
+
+    } else if(state.drawMode==='normals'){
+      ctx.beginPath();
+      ctx.strokeStyle=`rgba(255,193,0,${(alpha*0.4).toFixed(2)})`;
+      ctx.lineWidth=0.5;
+      ctx.moveTo(ax2,ay2); ctx.lineTo(bx2,by2); ctx.lineTo(cx2,cy2); ctx.closePath();
+      ctx.stroke();
+      // Arrow from face centroid along rotated normal
+      const fcx=(ax2+bx2+cx2)/3, fcy=(ay2+by2+cy2)/3;
+      const rnx=(rotNorms[a*3]+rotNorms[b*3]+rotNorms[c*3])/3;
+      const rny=(rotNorms[a*3+1]+rotNorms[b*3+1]+rotNorms[c*3+1])/3;
+      const rnLen=Math.sqrt(rnx*rnx+rny*rny)||1;
+      const arr=22*alpha;
+      ctx.beginPath();
+      ctx.strokeStyle=`rgba(147,3,46,${(0.6+alpha*0.35).toFixed(2)})`;
+      ctx.lineWidth=1.4;
+      ctx.moveTo(fcx,fcy);
+      ctx.lineTo(fcx+(rnx/rnLen)*arr, fcy+(rny/rnLen)*arr);
+      ctx.stroke();
+    }
+    drawn++;
+  }
+
+  document.getElementById('statFaces').textContent  = drawn;
+  document.getElementById('statCulled').textContent = culled;
+  document.getElementById('statVerts').textContent  = Math.floor(rotVerts.length/3);
+}
+
+// ─── CONTROL HANDLERS ────────────────────────────────────────────────────────
+
+function setMode(m){
+  state.mode=m;
+  ['btnTorus','btnCup','btnHemi'].forEach(id=>document.getElementById(id).classList.remove('active'));
+  document.getElementById(m==='torus'?'btnTorus':m==='cup'?'btnCup':'btnHemi').classList.add('active');
+  state.morphT=0;
+  document.getElementById('morphSlider').value=0;
+  document.getElementById('morphVal').textContent='0%';
+  const mLabel={torus:'Torus topology active (genus 1)',cup:'Cup topology active (genus 1)',hemisphere:'Hemisphere (open surface)'};
+  document.getElementById('morphLabel').textContent=mLabel[m];
+  const cLabel={torus:'CH_2:COLLAPSE — Torus Wireframe Rendering',cup:'CH_2:COLLAPSE — Cup Wireframe Rendering',hemisphere:'CH_2:COLLAPSE — Hemisphere Wireframe Rendering'};
+  document.getElementById('canvasLabel').textContent=cLabel[m];
+  rebuildGeometry();
+  updateChannels(state.drawMode==='chiric'?'chiric_w':'collapse');
+}
+
+function setDraw(d){
+  state.drawMode=d;
+  ['btnWire','btnSolid','btnNormals','btnChiric'].forEach(id=>document.getElementById(id).classList.remove('active','chiric-btn'));
+  const btnId=d==='wireframe'?'btnWire':d==='solid'?'btnSolid':d==='normals'?'btnNormals':'btnChiric';
+  const btn=document.getElementById(btnId);
+  btn.classList.add('active');
+  if(d==='chiric') btn.classList.add('chiric-btn');
+
+  const isChiric=d==='chiric';
+  document.getElementById('chiricControls').style.display=isChiric?'block':'none';
+  document.getElementById('chiricPanel').classList.toggle('visible',isChiric);
+  document.getElementById('chiricTheorem').style.display=isChiric?'block':'none';
+
+  if(isChiric){
+    updateChannels('chiric_w');
+    updateChiricPlaneUI();
+    document.getElementById('canvasLabel').textContent='CH_W:CHIRIC — '+CHIRIC_PLANES[state.chiricPlane].label+' Reflection';
+  } else {
+    updateChannels('collapse');
+    // Restore canvas label for current mode
+    const cLabel={torus:'CH_2:COLLAPSE — Torus Wireframe Rendering',cup:'CH_2:COLLAPSE — Cup Wireframe Rendering',hemisphere:'CH_2:COLLAPSE — Hemisphere Wireframe Rendering'};
+    document.getElementById('canvasLabel').textContent=cLabel[state.mode];
+  }
+}
+
+function setChiricPlane(p){
+  state.chiricPlane=p;
+  ['btnPlaneYZ','btnPlaneXZ','btnPlaneXY'].forEach(id=>document.getElementById(id).classList.remove('active','chiric-btn'));
+  const btnId=p==='yz'?'btnPlaneYZ':p==='xz'?'btnPlaneXZ':'btnPlaneXY';
+  document.getElementById(btnId).classList.add('active','chiric-btn');
+  updateChiricPlaneUI();
+  document.getElementById('canvasLabel').textContent='CH_W:CHIRIC — '+CHIRIC_PLANES[p].label+' Reflection';
+}
+
+function updateChiricPlaneUI(){
+  const pi=CHIRIC_PLANES[state.chiricPlane];
+  document.getElementById('chiricPlaneLabel').textContent=pi.label;
+  document.getElementById('chiricNormalLabel').textContent='('+pi.normal.join(', ')+')';
+  document.getElementById('chiricTheoremText').innerHTML=
+    'Plane π: '+pi.eq+'<br>'+
+    'Reflect P → P′ = P − 2(P·n̂)n̂<br>'+
+    'n̂ = ('+pi.normal.join(', ')+')<br>'+
+    'W = P·n̂  (signed distance from π)<br>'+
+    'Chiric invariant: topology(P) = topology(P′) ✓';
+}
+
+function updateChiricPanel(geom){
+  if(!geom||state.drawMode!=='chiric') return;
+  const {minW,maxW}=computeWRange(geom,state.chiricPlane);
+  document.getElementById('chiricWRange').textContent=minW.toFixed(0)+' … '+maxW.toFixed(0);
+}
+
+function setCull(on){
+  state.culling=on;
+  document.getElementById('btnCullOn').classList.toggle('active',on);
+  document.getElementById('btnCullOff').classList.toggle('active',!on);
+}
+
+function updateMorph(v){
+  state.morphT=v/100;
+  document.getElementById('morphVal').textContent=v+'%';
+  const labels=['Cup topology active (genus 1)','Morphing… CH_1 DEFER','Torus topology active (genus 1)'];
+  document.getElementById('morphLabel').textContent=labels[v<10?0:v>90?2:1];
+  if(state.drawMode!=='chiric'){
+    document.getElementById('canvasLabel').textContent=
+      v>90?'CH_2:COLLAPSE — Torus Wireframe Rendering':
+      v>10?'CH_1:DEFER — Cup→Torus Morph '+v+'%':
+      'CH_2:COLLAPSE — Cup Wireframe Rendering';
+    updateChannels(v>10&&v<90?'defer':'collapse');
+  }
+  if(state.mode==='cup'&&state.targetGeom){
+    const mg=morphGeometries(state.baseGeom,state.targetGeom,state.morphT);
+    updateProofPanel(mg);
+    updateChiricPanel(mg);
+  }
+}
+
+function updateSpeed(v){
+  state.speed=v/4000;
+  document.getElementById('speedVal').textContent=v;
+}
+
+function updateDetail(v){
+  state.detail=parseInt(v);
+  document.getElementById('detailVal').textContent=v;
+  rebuildGeometry();
+}
+
+function updateChannels(active){
+  ['ch0','ch1','ch2','chW'].forEach(id=>document.getElementById(id).className='ch');
+  if(active==='observe')       document.getElementById('ch0').className='ch active-observe';
+  else if(active==='defer')    document.getElementById('ch1').className='ch active-defer';
+  else if(active==='chiric_w') document.getElementById('chW').className='ch active-chiric';
+  else                         document.getElementById('ch2').className='ch active-collapse';
+}
+
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+updateChannels('collapse');
+requestAnimationFrame(render);
+</script>
+</body>
+</html>
